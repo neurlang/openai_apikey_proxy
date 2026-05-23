@@ -7,6 +7,7 @@ import (
 	"github.com/neurlang/openai_apikey_proxy/repo/interfaces"
 	services "github.com/neurlang/openai_apikey_proxy/services/v1"
 	"net/http"
+	"strings"
 )
 import . "github.com/martinarisk/di/dependency_injection"
 import . "github.com/neurlang/openai_apikey_proxy/controllers"
@@ -42,6 +43,13 @@ func (c *OpenAIProxyController) ServeHTTP(w http.ResponseWriter, r *http.Request
 	}
 
 	log.Now().Debugf("OpenAI request: %s %s %v", r.Method, r.URL.Path, req)
+
+	// I like this
+	token, _ := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if token != "" {
+		log.Field("token", token).Infof("OpenAI request user: %s", token)
+	}
+
 
 	res, err := c.svc.Proxy(r.Context(), r.URL.Path, body)
 	if err != nil {
