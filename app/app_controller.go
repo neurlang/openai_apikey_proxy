@@ -9,6 +9,7 @@ import (
 )
 import . "github.com/martinarisk/di/dependency_injection"
 import _ "github.com/neurlang/openai_apikey_proxy/controllers/v0"
+import _ "github.com/neurlang/openai_apikey_proxy/controllers/v1"
 import . "github.com/neurlang/openai_apikey_proxy/controllers"
 import "github.com/gorilla/mux"
 import "net"
@@ -40,9 +41,9 @@ func (s *Server) RunForever() {
 	log.Now().Infof("Serving...")
 
 	s.httpServer = &http.Server{
-		WriteTimeout: time.Second * 15,
-		ReadTimeout:  time.Second * 15,
-		IdleTimeout:  time.Second * 60,
+		WriteTimeout: time.Second * 1500,
+		ReadTimeout:  time.Second * 1500,
+		IdleTimeout:  time.Second * 3000,
 		Handler:      s.httpServerHandler,
 	}
 	s.adminServer = &http.Server{
@@ -90,24 +91,37 @@ func (app *App) NewAppControllers(di *DependencyInjection) *Controllers {
 	r2 := mux.NewRouter()
 
 	const apiPrefix = "/api"
-	const getPrefix = "/tts"
+	const getPrefix = "/v1"
 
 	setRouter := r.PathPrefix(getPrefix).Subrouter()
 	apiRouter := r2.PathPrefix(apiPrefix).Subrouter()
 
 	handleIt := func(path string, handler Controller) router {
+		matchType := handler.PathMatchType()
 		switch handler.BackendType() {
 		case MainController:
 			log.Now().Debugf("Connecting controller: %s%s: %T", getPrefix, path, handler)
+			if matchType == PrefixMatch {
+				return &myRouter{data: []*mux.Route{setRouter.PathPrefix(path).Handler(handler)}}
+			}
 			return &myRouter{data: []*mux.Route{setRouter.Handle(path, handler)}}
 		case AdminController:
 			log.Now().Debugf("Connecting controller: %s%s: %T", apiPrefix, path, handler)
+			if matchType == PrefixMatch {
+				return &myRouter{data: []*mux.Route{apiRouter.PathPrefix(path).Handler(handler)}}
+			}
 			return &myRouter{data: []*mux.Route{apiRouter.Handle(path, handler)}}
 		case AllController:
 			log.Now().Debugf("Connecting controller: %s%s: %T", getPrefix, path, handler)
 			log.Now().Debugf("Connecting controller: %s%s: %T", apiPrefix, path, handler)
-			qa := apiRouter.Handle(path, handler)
-			qb := setRouter.Handle(path, handler)
+			var qa, qb *mux.Route
+			if matchType == PrefixMatch {
+				qa = apiRouter.PathPrefix(path).Handler(handler)
+				qb = setRouter.PathPrefix(path).Handler(handler)
+			} else {
+				qa = apiRouter.Handle(path, handler)
+				qb = setRouter.Handle(path, handler)
+			}
 			return &myRouter{data: []*mux.Route{qa, qb}}
 		}
 		return nil
@@ -154,9 +168,9 @@ func (app *App) NewAppControllers(di *DependencyInjection) *Controllers {
 	// Frontend handlers
 	r.PathPrefix("/static/" + defaultFrontendVersion).Handler(http.StripPrefix("/static/", v))
 	r.PathPrefix("/static/").Handler(http.StripPrefix("/static/", v))
-	r.PathPrefix("/" + defaultFrontendVersion).Handler(v)
+	//r.PathPrefix("/" + defaultFrontendVersion).Handler(v)
 	r.PathPrefix("/index.html").Handler(v)
-	r.PathPrefix("").Handler(v)
+	//r.PathPrefix("").Handler(v)
 
 	s.httpServerHandler = r
 	s.adminServerHandler = r2

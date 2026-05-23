@@ -14,11 +14,19 @@ const (
 	AllController
 )
 
+type PathMatchType byte
+
+const (
+	ExactMatch PathMatchType = iota
+	PrefixMatch
+)
+
 // Controller is the interface a controller must satisfy
 type Controller interface {
 	Init(di *DependencyInjection)
 	ServeHTTP(w http.ResponseWriter, r *http.Request)
 	BackendType() ControllerBackendType
+	PathMatchType() PathMatchType
 }
 
 // Set defines the controllers set for storing all controllers
