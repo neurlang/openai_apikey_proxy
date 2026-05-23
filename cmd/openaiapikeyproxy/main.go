@@ -20,6 +20,7 @@ func main() {
 	conf.ConfigureLogger()
 
 	di.Add((interfaces.UserAccounts)(conf))
+	di.Add((interfaces.Backend)(conf))
 
 	di.Add(conf)
 

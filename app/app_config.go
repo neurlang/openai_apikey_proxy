@@ -24,6 +24,18 @@ func (ac *Configs) GetAdminHttpPort() string {
 	return ""
 }
 
+// GetBackend retrieves the backend URL from the configurations.
+func (ac *Configs) GetBackend() string {
+	for _, config := range ac.Configs {
+		backend := config.GetBackend()
+
+		if backend != "" {
+			return backend
+		}
+	}
+	return ""
+}
+
 // GetFavIconSite retrieves the favorite icon site from the configurations.
 func (ac *Configs) GetFavIconSite() string {
 	for _, config := range ac.Configs {

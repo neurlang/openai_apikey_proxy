@@ -13,6 +13,7 @@ import (
 type AppConfig struct {
 	Port      string
 	AdminPort string
+	Backend   string
 
 	FavIconSite string
 	Logging     *struct {
@@ -36,6 +37,11 @@ func (c *AppConfig) GetHttpPort() string {
 
 func (c *AppConfig) GetAdminHttpPort() string {
 	return c.AdminPort
+}
+
+// GetBackend returns the backend URL.
+func (c *AppConfig) GetBackend() string {
+	return c.Backend
 }
 
 // GetFavIconSite returns the favorite icon site.
