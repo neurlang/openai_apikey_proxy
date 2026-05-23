@@ -41,7 +41,7 @@ func (c *OpenAIProxyController) ServeHTTP(w http.ResponseWriter, r *http.Request
 		req, _ = helpers.ParseJson[map[string]any](body)
 	}
 
-	log.Now().Infof("OpenAI request: %s %s %v", r.Method, r.URL.Path, req)
+	log.Now().Debugf("OpenAI request: %s %s %v", r.Method, r.URL.Path, req)
 
 	res, err := c.svc.Proxy(r.Context(), r.URL.Path, body)
 	if err != nil {
@@ -63,5 +63,14 @@ func (c *OpenAIProxyController) Init(di *DependencyInjection) {
 	backend := MustAny[interfaces.Backend](di)
 	svc := services.NewOpenAIProxyService(backend)
 	c.svc = svc
+
+	var userAccountMap interfaces.UserAccounts
+	err := Any[interfaces.UserAccounts](di, &userAccountMap)
+	if err == nil {
+		for name, token := range userAccountMap.GetUserAccounts() {
+			log.Field("token", token).Infof("User account: %s", name)
+		}
+	}
+
 	di.Add(c)
 }
