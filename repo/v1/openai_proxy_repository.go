@@ -3,33 +3,26 @@ package v1
 import (
 	"bytes"
 	"context"
-	"github.com/neurlang/openai_apikey_proxy/repo/interfaces"
 	"io"
 	"net/http"
 	"strings"
 	"time"
+	"github.com/neurlang/openai_apikey_proxy/repo/interfaces"
 )
+import . "github.com/martinarisk/di/dependency_injection"
 
 type IOpenAIProxyRepository interface {
 	Forward(ctx context.Context, path string, body []byte) ([]byte, error)
 }
 
-type openaiProxyRepository struct {
-	backend interfaces.Backend
+type OpenaiProxyRepository struct {
 	client  *http.Client
+	url     *string
 }
 
-func NewOpenAIProxyRepository(backend interfaces.Backend) IOpenAIProxyRepository {
-	return &openaiProxyRepository{
-		backend: backend,
-		client: &http.Client{
-			Timeout: 3000 * time.Second,
-		},
-	}
-}
 
-func (r *openaiProxyRepository) Forward(ctx context.Context, path string, body []byte) ([]byte, error) {
-	backendURL := strings.TrimRight(r.backend.GetBackend(), "/")
+func (r *OpenaiProxyRepository) Forward(ctx context.Context, path string, body []byte) ([]byte, error) {
+	backendURL := *(r.url)
 	url := backendURL + path
 
 	httpReq, err := http.NewRequestWithContext(ctx, "POST", url, bytes.NewReader(body))
@@ -46,3 +39,15 @@ func (r *openaiProxyRepository) Forward(ctx context.Context, path string, body [
 
 	return io.ReadAll(resp.Body)
 }
+
+func NewOpenAIProxyRepository(di *DependencyInjection) *OpenaiProxyRepository {
+	conf := MustAny[interfaces.Backend](di)
+	return &OpenaiProxyRepository{
+		url: Ptr(strings.TrimRight(conf.GetBackend(), "/")),
+		client: &http.Client{
+			Timeout: 3000 * time.Second,
+		},
+	}
+}
+
+var _ = (IOpenAIProxyRepository)(Ptr(OpenaiProxyRepository{}))

@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"github.com/neurlang/openai_apikey_proxy/helpers"
 	"github.com/neurlang/openai_apikey_proxy/helpers/log"
-	"github.com/neurlang/openai_apikey_proxy/repo/interfaces"
 	services "github.com/neurlang/openai_apikey_proxy/services/v1"
 	"net/http"
 	"strings"
@@ -68,17 +67,7 @@ func (c *OpenAIProxyController) PathMatchType() PathMatchType {
 }
 
 func (c *OpenAIProxyController) Init(di *DependencyInjection) {
-	backend := MustAny[interfaces.Backend](di)
-	svc := services.NewOpenAIProxyService(backend)
+	svc := Ptr(MustNeed[services.OpenAIProxyService](di, services.NewOpenAIProxyService))
 	c.svc = svc
-
-	var userAccountMap interfaces.UserAccounts
-	err := Any[interfaces.UserAccounts](di, &userAccountMap)
-	if err == nil {
-		for name, token := range userAccountMap.GetUserAccounts() {
-			log.Field("token", token).Infof("User account: %s", name)
-		}
-	}
-
 	di.Add(c)
 }
