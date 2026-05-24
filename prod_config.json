@@ -1,0 +1,10 @@
+{
+  "Port": "18585",
+  "AdminPort": "28585",
+  "Backend": "$BACKEND_URL",
+  "TokenPrefix": "$TOKEN_PREFIX",
+  "UsageLogFile": "/usage_log.csv",
+  "UserAccounts": [
+    {"Name": "default", "Token": "00000000-0000-0000-0000-000000000000"}
+  ]
+}

@@ -1,0 +1,11 @@
+services:
+  openaiapikeyproxy:
+    build: .
+    ports:
+      - "18585:18585"
+      - "28585:28585"
+    environment:
+      - BACKEND_URL
+      - TOKEN_PREFIX
+    volumes:
+      - ./usage_log.csv:/usage_log.csv

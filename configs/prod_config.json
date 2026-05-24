@@ -1,0 +1,11 @@
+{
+  "Port": "18585",
+  "AdminPort": "28585",
+  "Backend": "$BACKEND",
+  "TokenPrefix": "neurlang-online-",
+  "UsageLogFile": "/root/log/usage_log.csv",
+  "UserAccounts": [
+    {"Name": "$USER1", "Token": "$TOKEN1"},
+    {"Name": "$USER2", "Token": "$TOKEN2"}
+  ]
+}

@@ -1,0 +1,6 @@
+.git
+*.csv
+openaiapikeyproxy
+Dockerfile
+docker-compose.yml
+README*
