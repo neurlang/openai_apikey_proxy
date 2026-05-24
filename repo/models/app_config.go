@@ -14,8 +14,9 @@ type AppConfig struct {
 	AdminPort string
 	Backend   string
 
-	TokenPrefix string
-	FavIconSite string
+	TokenPrefix   string
+	FavIconSite   string
+	UsageLogFile  string
 	Logging     *struct {
 		Level             string
 		PrefixedFormatter *struct {
@@ -50,6 +51,11 @@ func (c *AppConfig) GetTokenPrefix() string {
 // GetFavIconSite returns the favorite icon site.
 func (c *AppConfig) GetFavIconSite() string {
 	return c.FavIconSite
+}
+
+// GetUsageLogFile returns the usage log file path.
+func (c *AppConfig) GetUsageLogFile() string {
+	return c.UsageLogFile
 }
 
 // GetFavIconSite returns the favorite icon site.

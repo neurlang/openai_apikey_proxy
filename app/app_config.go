@@ -59,6 +59,18 @@ func (ac *Configs) GetFavIconSite() string {
 	return ""
 }
 
+// GetUsageLogFile retrieves the usage log file path from the configurations.
+func (ac *Configs) GetUsageLogFile() string {
+	for _, config := range ac.Configs {
+		path := config.GetUsageLogFile()
+
+		if path != "" {
+			return path
+		}
+	}
+	return ""
+}
+
 // GetUserAccounts returns the active user accounts.
 func (ac *Configs) GetUserAccounts() (ret map[string]string) {
 	ret = make(map[string]string)

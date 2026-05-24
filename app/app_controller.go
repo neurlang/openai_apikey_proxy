@@ -170,7 +170,7 @@ func (app *App) NewAppControllers(di *DependencyInjection) *Controllers {
 	r.PathPrefix("/static/").Handler(http.StripPrefix("/static/", v))
 	//r.PathPrefix("/" + defaultFrontendVersion).Handler(v)
 	r.PathPrefix("/index.html").Handler(v)
-	//r.PathPrefix("").Handler(v)
+	r.PathPrefix("/").Handler(v)
 
 	s.httpServerHandler = r
 	s.adminServerHandler = r2

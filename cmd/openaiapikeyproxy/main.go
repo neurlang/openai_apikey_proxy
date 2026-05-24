@@ -22,6 +22,7 @@ func main() {
 	di.Add((interfaces.UserAccounts)(conf))
 	di.Add((interfaces.Backend)(conf))
 	di.Add((interfaces.TokenPrefix)(conf))
+	di.Add((interfaces.UsageLogFile)(conf))
 
 	di.Add(conf)
 
