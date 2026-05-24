@@ -58,7 +58,7 @@ func (app *App) LoadConfigs(_ *DependencyInjection) *Configs {
 				dirname+string(os.PathSeparator)+file.Name())
 		}
 	}
-	regex_for_env_vars := regexp.MustCompile(`"\$[A-Za-z_]+`)
+	regex_for_env_vars := regexp.MustCompile(`"\$[A-Za-z0-9_]+`)
 
 	for _, filename := range app.args.ConfigFiles {
 
