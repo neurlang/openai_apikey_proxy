@@ -14,6 +14,7 @@ type AppConfig struct {
 	AdminPort string
 	Backend   string
 
+	TokenPrefix string
 	FavIconSite string
 	Logging     *struct {
 		Level             string
@@ -40,6 +41,10 @@ func (c *AppConfig) GetAdminHttpPort() string {
 // GetBackend returns the backend URL.
 func (c *AppConfig) GetBackend() string {
 	return c.Backend
+}
+// GetTokenPrefix returns the Token Prefix.
+func (c *AppConfig) GetTokenPrefix() string {
+	return c.TokenPrefix
 }
 
 // GetFavIconSite returns the favorite icon site.

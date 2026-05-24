@@ -1,4 +1,9 @@
 {
   "Port": "18585",
-  "AdminPort": "28585"
+  "AdminPort": "28585",
+  "Backend": "http://192.168.1.208:8000",
+  "TokenPrefix": "neurlang-online-",
+  "UserAccounts": [
+    {"Name": "neurlang", "Token": "00000000-0000-0000-0000-000000000000"}
+  ]
 }

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/neurlang/openai_apikey_proxy/helpers"
+	"github.com/neurlang/openai_apikey_proxy/repo/interfaces"
 	"github.com/neurlang/openai_apikey_proxy/helpers/log"
 	services "github.com/neurlang/openai_apikey_proxy/services/v1"
 	"net/http"
@@ -19,6 +20,7 @@ func init() {
 
 type OpenAIProxyController struct {
 	svc services.IOpenAIProxyService
+	pre *string
 }
 
 func (c *OpenAIProxyController) BackendType() ControllerBackendType {
@@ -46,7 +48,7 @@ func (c *OpenAIProxyController) ServeHTTP(w http.ResponseWriter, r *http.Request
 	log.Now().Debugf("OpenAI request: %s %s %v", r.Method, r.URL.Path, req)
 
 	// I like this
-	token, _ := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+	token, _ := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer " + *c.pre)
 
 	res, err := c.svc.Proxy(r.Context(), token, r.URL.Path, body)
 	if err != nil {
@@ -72,6 +74,8 @@ func (c *OpenAIProxyController) PathMatchType() PathMatchType {
 
 func (c *OpenAIProxyController) Init(di *DependencyInjection) {
 	svc := Ptr(MustNeed[services.OpenAIProxyService](di, services.NewOpenAIProxyService))
+	pfx := MustAny[interfaces.TokenPrefix](di)
 	c.svc = svc
+	c.pre = Ptr(pfx.GetTokenPrefix())
 	di.Add(c)
 }

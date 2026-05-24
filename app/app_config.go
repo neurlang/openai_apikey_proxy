@@ -35,6 +35,17 @@ func (ac *Configs) GetBackend() string {
 	}
 	return ""
 }
+// GetTokenPrefix retrieves the TokenPrefix URL from the configurations.
+func (ac *Configs) GetTokenPrefix() string {
+	for _, config := range ac.Configs {
+		TokenPrefix := config.GetTokenPrefix()
+
+		if TokenPrefix != "" {
+			return TokenPrefix
+		}
+	}
+	return ""
+}
 
 // GetFavIconSite retrieves the favorite icon site from the configurations.
 func (ac *Configs) GetFavIconSite() string {
