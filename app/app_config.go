@@ -58,4 +58,3 @@ func (ac *Configs) GetUserAccounts() (ret map[string]string) {
 	}
 	return
 }
-

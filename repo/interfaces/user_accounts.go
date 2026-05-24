@@ -2,5 +2,5 @@
 package interfaces
 
 type UserAccounts interface {
-	GetUserAccounts() (map[string]string)
+	GetUserAccounts() map[string]string
 }

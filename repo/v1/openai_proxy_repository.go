@@ -3,11 +3,11 @@ package v1
 import (
 	"bytes"
 	"context"
+	"github.com/neurlang/openai_apikey_proxy/repo/interfaces"
 	"io"
 	"net/http"
 	"strings"
 	"time"
-	"github.com/neurlang/openai_apikey_proxy/repo/interfaces"
 )
 import . "github.com/martinarisk/di/dependency_injection"
 
@@ -16,10 +16,9 @@ type IOpenAIProxyRepository interface {
 }
 
 type OpenaiProxyRepository struct {
-	client  *http.Client
-	url     *string
+	client *http.Client
+	url    *string
 }
-
 
 func (r *OpenaiProxyRepository) Forward(ctx context.Context, path string, body []byte) ([]byte, error) {
 	backendURL := *(r.url)

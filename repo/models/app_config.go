@@ -1,6 +1,5 @@
 package models
 
-
 import (
 	"github.com/neurlang/openai_apikey_proxy/helpers/log"
 	"github.com/sirupsen/logrus"
@@ -29,7 +28,6 @@ type AppConfig struct {
 	}
 }
 
-
 // GetHttpPort returns the HTTP port.
 func (c *AppConfig) GetHttpPort() string {
 	return c.Port
@@ -49,8 +47,6 @@ func (c *AppConfig) GetFavIconSite() string {
 	return c.FavIconSite
 }
 
-
-
 // GetFavIconSite returns the favorite icon site.
 func (c *AppConfig) GetUserAccounts() (ret map[string]string) {
 	ret = make(map[string]string)
@@ -59,7 +55,6 @@ func (c *AppConfig) GetUserAccounts() (ret map[string]string) {
 	}
 	return ret
 }
-
 
 // ConfigureLogger configures the application's logger.
 func (c *AppConfig) ConfigureLogger() {

@@ -2,9 +2,11 @@ package v1
 
 import (
 	"context"
-	repo "github.com/neurlang/openai_apikey_proxy/repo/v1"
-	"github.com/neurlang/openai_apikey_proxy/helpers/log"
 	"errors"
+	"github.com/neurlang/openai_apikey_proxy/helpers"
+	"github.com/neurlang/openai_apikey_proxy/helpers/log"
+	repo "github.com/neurlang/openai_apikey_proxy/repo/v1"
+	"strings"
 )
 import . "github.com/martinarisk/di/dependency_injection"
 
@@ -20,6 +22,7 @@ type OpenAIProxyService struct {
 
 var ErrorNoToken = errors.New("no_token")
 var ErrorBadToken = errors.New("bad_token")
+var ErrorAvoidedBilling = errors.New("avoided_billing")
 
 func (s *OpenAIProxyService) Proxy(ctx context.Context, token, path string, body []byte) ([]byte, error) {
 	if token != "" {
@@ -31,7 +34,41 @@ func (s *OpenAIProxyService) Proxy(ctx context.Context, token, path string, body
 	}
 	b := log.Error1(s.billing.Begin(token))
 	defer b.EndBilling()
-	return s.repo.Forward(ctx, path, body)
+	res, err := s.repo.Forward(ctx, path, body)
+	if err != nil {
+		return nil, err
+	}
+	log.Now().Debugf("raw response: %s", string(res))
+	resStr := string(res)
+	if strings.HasPrefix(resStr, "data: ") {
+		// SSE stream — iterate lines, find usage in last data chunk before [DONE]
+		for _, line := range strings.Split(resStr, "\n") {
+			if strings.HasPrefix(line, "data: ") {
+				payload := strings.TrimPrefix(line, "data: ")
+				if payload == "[DONE]" {
+					continue
+				}
+				chunk, _ := helpers.ParseJson[map[string]any]([]byte(payload))
+				if usage, ok := chunk["usage"].(map[string]any); ok {
+					if total, ok := usage["total_tokens"].(float64); ok {
+						b.SetTokens(uint64(total))
+					}
+				}
+			}
+		}
+	} else {
+		// Regular non-streaming JSON
+		parsed, _ := helpers.ParseJson[map[string]any](res)
+		if usage, ok := parsed["usage"].(map[string]any); ok {
+			if total, ok := usage["total_tokens"].(float64); ok {
+				b.SetTokens(uint64(total))
+			}
+		}
+	}
+	if b.AvoidedBilling() {
+		return nil, ErrorAvoidedBilling
+	}
+	return res, nil
 }
 
 func NewOpenAIProxyService(di *DependencyInjection) *OpenAIProxyService {

@@ -1,8 +1,9 @@
 package v1
 
 import (
-	"github.com/neurlang/openai_apikey_proxy/repo/interfaces"
 	"errors"
+	"github.com/neurlang/openai_apikey_proxy/repo/interfaces"
+	"github.com/neurlang/openai_apikey_proxy/helpers/log"
 )
 import . "github.com/martinarisk/di/dependency_injection"
 
@@ -15,7 +16,7 @@ type BillingTokenRepository struct {
 }
 
 type billing struct {
-	user string
+	user   string
 	tokens uint64
 }
 
@@ -24,8 +25,17 @@ func (b *billing) GetUser() string {
 }
 
 func (b *billing) EndBilling() {
-	println("[cha ching]", b.user, b.tokens)
+	log.Now().Infof("[ChaChing] %s %d", b.user, b.tokens)
 }
+
+func (b *billing) AvoidedBilling() bool {
+	return b.tokens == 0
+}
+
+func (b *billing) SetTokens(tokens uint64) {
+	b.tokens = tokens
+}
+
 var ErrorCantBegin = errors.New("cant_begin")
 
 func (r *BillingTokenRepository) Begin(token string) (interfaces.Billing, error) {
