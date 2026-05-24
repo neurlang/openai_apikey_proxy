@@ -6,6 +6,7 @@ import (
 	"github.com/neurlang/openai_apikey_proxy/helpers"
 	"github.com/neurlang/openai_apikey_proxy/helpers/log"
 	repo "github.com/neurlang/openai_apikey_proxy/repo/v1"
+	"net/http"
 	"strings"
 )
 import . "github.com/martinarisk/di/dependency_injection"
@@ -25,18 +26,21 @@ var ErrorBadToken = errors.New("bad_token")
 var ErrorAvoidedBilling = errors.New("avoided_billing")
 
 func (s *OpenAIProxyService) Proxy(ctx context.Context, token, path string, body []byte) ([]byte, error) {
-	if token != "" {
-		if !s.validator.IsValid(token) {
-			return nil, ErrorBadToken
-		}
-	} else {
-		return nil, ErrorNoToken
+	if token == "" {
+		return nil, &helpers.HttpError{StatusCode: http.StatusBadRequest, Err: ErrorNoToken}
 	}
-	b := log.Error1(s.billing.Begin(token))
+	if !s.validator.IsValid(token) {
+		return nil, &helpers.HttpError{StatusCode: http.StatusUnauthorized, Err: ErrorBadToken}
+	}
+	b, err := s.billing.Begin(token)
+	if err != nil {
+		log.Error0(err)
+		return nil, &helpers.HttpError{StatusCode: http.StatusInternalServerError, Err: err}
+	}
 	defer b.EndBilling()
 	res, err := s.repo.Forward(ctx, path, body)
 	if err != nil {
-		return nil, err
+		return nil, &helpers.HttpError{StatusCode: http.StatusBadGateway, Err: err}
 	}
 	log.Now().Debugf("raw response: %s", string(res))
 	resStr := string(res)
@@ -66,7 +70,7 @@ func (s *OpenAIProxyService) Proxy(ctx context.Context, token, path string, body
 		}
 	}
 	if b.AvoidedBilling() {
-		return nil, ErrorAvoidedBilling
+		return nil, &helpers.HttpError{StatusCode: http.StatusPaymentRequired, Err: ErrorAvoidedBilling}
 	}
 	return res, nil
 }

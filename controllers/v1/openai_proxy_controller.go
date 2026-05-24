@@ -2,6 +2,8 @@ package v1
 
 import (
 	"bytes"
+	"errors"
+	"fmt"
 	"github.com/neurlang/openai_apikey_proxy/helpers"
 	"github.com/neurlang/openai_apikey_proxy/helpers/log"
 	services "github.com/neurlang/openai_apikey_proxy/services/v1"
@@ -49,7 +51,13 @@ func (c *OpenAIProxyController) ServeHTTP(w http.ResponseWriter, r *http.Request
 	res, err := c.svc.Proxy(r.Context(), token, r.URL.Path, body)
 	if err != nil {
 		log.Error0(err)
-		w.WriteHeader(http.StatusInternalServerError)
+		var httpErr *helpers.HttpError
+		status := http.StatusInternalServerError
+		if errors.As(err, &httpErr) {
+			status = httpErr.StatusCode
+		}
+		w.WriteHeader(status)
+		fmt.Fprintf(w, `{"error":"%s"}`, err.Error())
 		return
 	}
 
