@@ -11,7 +11,8 @@ type IOpenAIProxyService interface {
 }
 
 type OpenAIProxyService struct {
-	repo repo.IOpenAIProxyRepository
+	repo      repo.IOpenAIProxyRepository
+	validator repo.IValidateTokenRepository
 }
 
 
@@ -21,5 +22,6 @@ func (s *OpenAIProxyService) Proxy(ctx context.Context, path string, body []byte
 
 func NewOpenAIProxyService(di *DependencyInjection) *OpenAIProxyService {
 	repoVal := Ptr(MustNeed[repo.OpenaiProxyRepository](di, repo.NewOpenAIProxyRepository))
-	return &OpenAIProxyService{repo: repoVal}
+	validatorVal := Ptr(MustNeed[repo.ValidateTokenRepository](di, repo.NewValidateTokenRepository))
+	return &OpenAIProxyService{repo: repoVal, validator: validatorVal}
 }
