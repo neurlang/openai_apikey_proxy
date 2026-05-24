@@ -45,12 +45,9 @@ func (c *OpenAIProxyController) ServeHTTP(w http.ResponseWriter, r *http.Request
 
 	// I like this
 	token, _ := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if token != "" {
-		log.Field("token", token).Infof("OpenAI request user: %s", token)
-	}
 
 
-	res, err := c.svc.Proxy(r.Context(), r.URL.Path, body)
+	res, err := c.svc.Proxy(r.Context(), token, r.URL.Path, body)
 	if err != nil {
 		log.Error0(err)
 		w.WriteHeader(http.StatusInternalServerError)

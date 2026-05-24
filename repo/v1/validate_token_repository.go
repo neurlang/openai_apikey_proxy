@@ -10,11 +10,11 @@ type IValidateTokenRepository interface {
 }
 
 type ValidateTokenRepository struct {
-	validTokens map[string]struct{}
+	validTokens *map[string]struct{}
 }
 
 func (r *ValidateTokenRepository) IsValid(token string) bool {
-	_, ok := r.validTokens[token]
+	_, ok := (*r.validTokens)[token]
 	return ok
 }
 
@@ -24,7 +24,7 @@ func NewValidateTokenRepository(di *DependencyInjection) *ValidateTokenRepositor
 	for _, token := range accounts {
 		tokens[token] = struct{}{}
 	}
-	return &ValidateTokenRepository{validTokens: tokens}
+	return &ValidateTokenRepository{validTokens: Ptr(tokens)}
 }
 
 var _ = (IValidateTokenRepository)(Ptr(ValidateTokenRepository{}))
