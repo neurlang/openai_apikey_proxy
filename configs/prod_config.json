@@ -6,6 +6,15 @@
   "UsageLogFile": "/root/log/usage_log.csv",
   "UserAccounts": [
     {"Name": "$USER1", "Token": "$PASS1"},
-    {"Name": "$USER2", "Token": "$PASS2"}
+    {"Name": "$USER2", "Token": "$PASS2"},
+    {"Name": "$USER3", "Token": "$PASS3"},
+    {"Name": "$USER4", "Token": "$PASS4"},
+    {"Name": "$USER5", "Token": "$PASS5"},
+    {"Name": "$USER6", "Token": "$PASS6"},
+    {"Name": "$USER7", "Token": "$PASS7"},
+    {"Name": "$USER8", "Token": "$PASS8"},
+    {"Name": "$USER9", "Token": "$PASS9"},
+    {"Name": "$USER10", "Token": "$PASS10"},
+    {"Name": "$USER11", "Token": "$PASS11"}
   ]
 }

@@ -14,7 +14,7 @@ FROM scratch
 
 COPY --from=builder /build/openaiapikeyproxy /openaiapikeyproxy
 
-COPY prod_config.json /configs/config.json
+COPY ./configs/prod_config.json /configs/config.json
 
 EXPOSE 18585
 EXPOSE 28585
