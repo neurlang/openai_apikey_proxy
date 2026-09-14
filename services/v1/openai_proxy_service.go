@@ -7,7 +7,8 @@ import (
 	"github.com/neurlang/openai_apikey_proxy/helpers/log"
 	repo "github.com/neurlang/openai_apikey_proxy/repo/v1"
 	"net/http"
-	"strings"
+	"encoding/json"
+	"bytes"
 )
 import . "github.com/martinarisk/di/dependency_injection"
 
@@ -37,25 +38,37 @@ func (s *OpenAIProxyService) Proxy(ctx context.Context, token, path string, body
 		log.Error0(err)
 		return nil, &helpers.HttpError{StatusCode: http.StatusInternalServerError, Err: err}
 	}
-	defer b.EndBilling()
+	if path != "/v1/models" {
+		defer b.EndBilling()
+	}
+	// fix body to be billing
+	{
+		parsed, _ := helpers.ParseJson[map[string]json.RawMessage](body)
+		if string(parsed["stream"]) == "true" {
+			parsed["stream_options"] = json.RawMessage(`{"include_usage": true}`)
+			body = log.Error1(helpers.SerializeJson(parsed))
+		}
+	}
+
 	res, err := s.repo.Forward(ctx, path, body)
 	if err != nil {
 		return nil, &helpers.HttpError{StatusCode: http.StatusBadGateway, Err: err}
 	}
+
+	log.Now().Infof("path: %s", string(path))
+	log.Now().Debugf("raw req: %s", string(body))
 	log.Now().Debugf("raw response: %s", string(res))
-	resStr := string(res)
-	if strings.HasPrefix(resStr, "data: ") {
+	if bytes.HasPrefix(res, []byte("data: ")) {
 		// SSE stream — iterate lines, find usage in last data chunk before [DONE]
-		for _, line := range strings.Split(resStr, "\n") {
-			if strings.HasPrefix(line, "data: ") {
-				payload := strings.TrimPrefix(line, "data: ")
-				if payload == "[DONE]" {
-					continue
-				}
-				chunk, _ := helpers.ParseJson[map[string]any]([]byte(payload))
-				if usage, ok := chunk["usage"].(map[string]any); ok {
-					if total, ok := usage["total_tokens"].(float64); ok {
-						b.SetTokens(uint64(total))
+		for _, line := range bytes.Split(res, []byte("\n\n")) {
+			if bytes.HasPrefix(line, []byte("data: ")) {
+				payload := bytes.TrimPrefix(line, []byte("data: "))
+				if string(payload) != "[DONE]" {
+					chunk, _ := helpers.ParseJson[map[string]any]([]byte(payload))
+					if usage, ok := chunk["usage"].(map[string]any); ok {
+						if total, ok := usage["total_tokens"].(float64); ok {
+							b.SetTokens(uint64(total))
+						}
 					}
 				}
 			}
@@ -69,7 +82,7 @@ func (s *OpenAIProxyService) Proxy(ctx context.Context, token, path string, body
 			}
 		}
 	}
-	if b.AvoidedBilling() {
+	if path != "/v1/models" && b.AvoidedBilling() {
 		return nil, &helpers.HttpError{StatusCode: http.StatusPaymentRequired, Err: ErrorAvoidedBilling}
 	}
 	return res, nil
